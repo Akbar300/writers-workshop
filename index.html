@@ -1,36 +1,47 @@
 <!doctype html>
-<html lang="en" data-theme="light">
-<head>
-<meta charset="utf-8">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Writer's Workshop</title>
-<meta name="description" content="Calm, game-like writing practice for Grade 3 and Grade 5: sentences, paragraphs, and real writing.">
-<meta name="theme-color" content="#16365f">
-<link rel="stylesheet" href="css/app.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Moving to the new home…</title>
+<style>body{margin:0;font:18px/1.5 system-ui,sans-serif;background:#111;color:#eee;display:grid;place-items:center;min-height:100vh;text-align:center}
+main{padding:24px;max-width:420px}a{display:block;margin:12px 0;padding:14px;border-radius:12px;background:#3b82f6;color:#fff;text-decoration:none;font-weight:700}</style></head>
+<body><main><h1>Writer's Workshop has moved</h1><p id="m">Taking your progress with you…</p><div id="pick"></div></main>
 <script>
-  try { var s = JSON.parse(localStorage.getItem('ww.v1') || '{}'); document.documentElement.dataset.theme = s.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
-</script>
-</head>
-<body>
-<div id="app" class="app">
-  <nav id="nav" class="nav" aria-label="Sections"></nav>
-  <header id="topbar" class="topbar"></header>
-  <main id="view" class="view"></main>
-</div>
-<div id="print-root" class="print-root"></div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="js/content.js"></script>
-<script src="js/content-more.js"></script>
-<script src="js/content-r3-g5.js"></script>
-<script src="js/content-r3-g5b.js"></script>
-<script src="js/content-r3-g5c.js"></script>
-<script src="js/content-r3-g3.js"></script>
-<script src="js/content-r4-g3.js"></script>
-<script src="js/units.js"></script>
-<script src="js/checks.js"></script>
-<script src="js/app.js"></script>
-</body>
-</html>
+/* Platform v6 Phase 4: this address moved under the family hub. Pack this device's saved progress into the URL
+   fragment (never sent to any server) and open the room at its new address; the hub's carry.js copies it in. */
+(function () {
+  var HUB = 'https://ballirim.vercel.app', CFG = {"base": null, "title": "Writer's Workshop", "byGrade": {"key": "ww.v1", "map": {"3": "/aliya/write/", "5": "/arslan/write/"}, "choices": {"Grade 3 (Aliya)": "/aliya/write/", "Grade 5 (Arslan)": "/arslan/write/"}}};
+  function pack() {
+    var o = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('ks:') !== 0) o[k] = localStorage.getItem(k); } } catch (e) {}
+    if (!Object.keys(o).length) return '';
+    var bytes = new TextEncoder().encode(JSON.stringify(o)), bin = '';
+    for (var j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function sub(p) {
+    p = p.replace(/^\/+/, '');
+    if (p && !/\.[a-z0-9]+$/i.test(p) && !/\/$/.test(p)) p += '.html';   // old site used clean URLs
+    if (p === 'index.html') p = '';
+    return p;
+  }
+  function go(base) {
+    var c = pack(), h = location.hash.replace(/^#/, '');
+    var url = HUB + base + sub(location.pathname) + location.search;
+    if (c) url += '#carry=' + c + (h ? '&h=' + encodeURIComponent(h) : '');
+    else if (h) url += '#' + h;
+    location.replace(url);
+  }
+  if (CFG.byGrade) {
+    var g = null;
+    try { g = (JSON.parse(localStorage.getItem(CFG.byGrade.key) || '{}') || {}).grade; } catch (e) {}
+    if (CFG.byGrade.map[g]) return go(CFG.byGrade.map[g]);
+    document.getElementById('m').textContent = 'Who is writing on this device?';
+    Object.keys(CFG.byGrade.choices).forEach(function (label) {
+      var a = document.createElement('a'); a.href = '#'; a.textContent = label;
+      a.onclick = function (e) { e.preventDefault(); go(CFG.byGrade.choices[label]); };
+      document.getElementById('pick').appendChild(a);
+    });
+    return;
+  }
+  go(CFG.base);
+})();
+</script></body></html>
